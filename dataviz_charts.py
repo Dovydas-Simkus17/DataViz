@@ -69,6 +69,7 @@ def makeHeatMap(df,column,value):
     fig = px.imshow(pivot, aspect="auto", color_continuous_scale="RdPu", text_auto=".0f")
     fig.update_xaxes(side="top")
     return fig
+
 def group_weather(desc):
     d = str(desc).lower()
     if any(w in d for w in ("snow", "sleet", "ice","blizzard")):    return "Snow"
