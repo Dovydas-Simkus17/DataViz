@@ -129,7 +129,7 @@ figBurst.update_traces(sort=False,rotation=0,uirevision="clockwise")
 figBurst.update_layout(title="Most Popular Items Per Day")
 bestDF["Date"] = pd.to_datetime(bestDF["Date"], dayfirst=True)
 bestDF["Gross Sales"] = bestDF['Gross Sales'].replace('[\\£,]', '', regex=True).astype(float)
-print(bestDF)
+
 
 weatherShopData["weatherGroup"] = weatherShopData["weatherDesc"].apply(group_weather)
 
@@ -137,11 +137,11 @@ football = pd.read_csv("./SC0.csv")
 football["Date"] = pd.to_datetime(football["Date"], dayfirst=True)
 football["Time"] = pd.to_datetime(football.Time).dt.round("h").dt.strftime("%H:%M")
 
-smallFootball = football[["Date","Time","HomeTeam","AwayTeam","FTHG","FTAG","FTR"]]
-# 1. One row per day: total takings
+smallFootball = football[["Date","Time","HomeTeam","AwayTeam","FTHG","FTAG","FTR"]]# All Takings
+bestDF["Date"] = pd.to_datetime(bestDF["Date"])
 daily = bestDF.groupby("Date")["Gross Sales"].sum().rename("takings").reset_index()
 
-# 2. Aberdeen's league matches (SC0 files), with home/away and result
+# Aberdeen Game Results
 football["Date"] = pd.to_datetime(football["Date"], dayfirst=True)
 ab = football[(football["HomeTeam"] == "Aberdeen") | (football["AwayTeam"] == "Aberdeen")].copy()
 ab["Venue"] = np.where(ab["HomeTeam"] == "Aberdeen", "Home", "Away")
@@ -154,7 +154,7 @@ daily = daily.merge(ab[["Date", "Venue", "Result"]], on="Date", how="left")
 daily["Aberdeen played"] = np.where(daily["Venue"].notna(), "Match day", "No match")
 daily["Weekday"] = daily["Date"].dt.day_name()
 
-# 4. Chart: Saturdays only, match vs no match
+# Figure
 sat = daily[daily["Weekday"] == "Saturday"]
 summary = sat.groupby("Aberdeen played")["takings"].agg(["mean", "count"]).reset_index()
 figFootball = px.bar(summary, x="Aberdeen played", y="mean", text="count",
@@ -206,7 +206,7 @@ ios["Month"] = pd.to_datetime(ios["Title"], format="%Y %b")
 ons = ios.set_index("Month")[col].astype(float).rename("ONS index")
 
 
-# 2. Your monthly gross sales (month start dates, to match)
+# Monthly Gross Sales
 
 shop = (bestDF.resample("MS", on="Date")["Gross Sales"].sum().rename("Shop sales"))
 
@@ -217,10 +217,30 @@ both = both.iloc[1:-1]                      # drop partial first/last months
 rebased = both / both.mean() * 100
 
 figIOS = px.line(rebased, labels={"value": "Index (first month = 100)", "Month": ""},
-              title="Shop sales vs UK food & beverage services index")
+              title="Shop sales vs UK food & beverage services index",
+              range_y=[((3*rebased["Shop sales"].min() - 120) / 2), 120])
+
+ # Total Sales and Count
+categorySummed = (bestDF.groupby(bestDF["Category"])
+         .agg(sales=("Gross Sales", "sum"),
+              category=("Category", "first"))
+         .reset_index()
+         .sort_values("sales", ascending=False))
+
+figCategorySale = px.bar(categorySummed[categorySummed["category"] != "add"], x="category",y="sales")
+figCategorySale.update_layout(title="Highest Grossing")
+
+categorySummed = (bestDF.groupby(bestDF["Category"])
+         .agg(count=("Count", "sum"),
+              category=("Category", "first"))
+         .reset_index()
+         .sort_values("count", ascending=False))
+
+figCategoryCount = px.bar(categorySummed[categorySummed["category"] != "add"], x="category",y="count")
+figCategoryCount.update_layout(title="Most Sold")
 
 # Give all charts the same height so the grid lines up
-for f in (TotalTempItemFig,DayCountFig,DaySaleFig,figBurst,figMissing,figIOS,figFootball):
+for f in (TotalTempItemFig,DayCountFig,DaySaleFig,figBurst,figMissing,figIOS,figFootball,figCategoryCount,figCategorySale):
     f.update_layout(height=500, margin=dict(l=10, r=10, t=40, b=10))
     # f.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
 
@@ -229,6 +249,7 @@ with st.container(key="parchment"):
     st.html("<div class='container'>"
             "<h1 class='inkTitle'>What's more Sweet than Data? <br>A Sweets & Sips Analysis</h1>"
             "</div>")
+    # Waffle Charts
     topWaffle = st.columns(5)
     topWaffle[0].pyplot(waffle1)
     topWaffle[1].pyplot(waffle2)
@@ -240,10 +261,10 @@ with st.container(key="parchment"):
         st.subheader("Figure comes from ONS: business demography UK 2025 ")
         st.write("The first 2 years decide whether a business is more than just the initial funding and investment. "
                  "Sweets & Sips represent the 73% that survive those years, perhaps we can get some insights into what more we can improve on by getting into the sales of the past year.")
-    # Waffle Charts
 
+    # Heatmap of Week
     heatMapColumn = st.columns(2)
-    # One graph with info
+
     heatMapColumn[0].plotly_chart(DaySaleFig, key="chart8")
     heatMapColumn[1].plotly_chart(DayCountFig, key="chart7")
     heatMapColumnDesc = st.columns(1)
@@ -252,19 +273,29 @@ with st.container(key="parchment"):
                  "we get the not only the most amount of sales but also transactions as people are buying sweet treats to come back home to or enjoying an afternoon tea with friends and family."
                  "This also shows how even if we are having a busy day in the middle of the week, we don't get as much sales from it, due to the items being much more cheaper than an afternoon teas where customers tend to come early and leave near the end of the day.")
 
+    # SunBurst for category
     sunBurstColumn = st.columns(2)
     sunBurstColumn[0].plotly_chart(figBurst, key="chartBurst")
 
     with sunBurstColumn[1]:
         st.write("Here you can view what items were the most bought for each day")
 
-    # One graph with info
+    # Very Interactive Graph
     TotalTempItemColumn = st.columns(1)
     TotalTempItemColumn[0].plotly_chart(TotalTempItemFig, key="chart6")
     TotalTempItemColumnDesc = st.columns(1)
     with TotalTempItemColumnDesc[0]:
         st.write("This can be used to evaluate what items get sold on high grossing days and if hot or rainy days caused it")
 
+    HighestGrossingCategoriesColumn = st.columns(3)
+    HighestGrossingCategoriesColumn[0].plotly_chart(figCategoryCount)
+    with HighestGrossingCategoriesColumn[1]:
+        st.write("Overall each category is pulling their weight quite evenly, with Sweets being sold alot, but still gets beaten by the menu items in sales. "
+                 "Kids menu is very low due to most time the business still sells regular food items to kids and they often buy sweets, with the kids menu only containing "
+                 "kid portions of the foods we have. We can also see that afternoon teas are quite worthwhile to work on with them having the biggest difference in amount sold and "
+                 "grossing sales.")
+    HighestGrossingCategoriesColumn[2].plotly_chart(figCategorySale)
+    # Weather stats
     with st.container(key="weather-section"):
         st.subheader("How weather affects sales")
         cols = st.columns(len(by_weather))
@@ -278,17 +309,21 @@ with st.container(key="parchment"):
                 )
                 st.caption(f"based on {row.days} days")
 
+    # Missing Categories
     missingDataColumn = st.columns(2)
     missingDataColumn[1].plotly_chart(figMissing, key="chartMissing")
     with missingDataColumn[0]:
         st.write("What we are seeing here is how many transactions contained items that where not categorized in the system, like coffee or sweets."
                  " This is mostly from the item Custom Amount, which was used by the front of till workers to speed up the process of getting the totals of the customer order since they would count the amount and just put the amount in the machine.")
         st.write("The problem has been addressed by the business after this period.")
+
+    # Football Bar chart
     footballColumn = st.columns(2)
     footballColumn[0].plotly_chart(figFootball, key="chartFootball")
     with footballColumn[1]:
         st.write("For the past year, there was only one day that a Aberdeen match took place while we were open. It was a Saturday and was below average day for earnings due to people going to support Aberdeen.")
 
+    # IOS Trend
     TrendIOSColumn = st.columns(1)
     TrendIOSColumn[0].plotly_chart(figIOS, key="chartIos")
     TrendIOSColumnDesc = st.columns(1)
