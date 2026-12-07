@@ -1,5 +1,6 @@
 plotly
 pandas
 pywaffle
+pywaffle[icons]
 numpy
 matplotlib
