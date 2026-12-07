@@ -274,7 +274,7 @@ with st.container(key="parchment"):
                 st.metric(
                     label=row.weather,
                     value=f"£{row.avg_sales:,.0f}",
-                    delta=f"{row.avg_sales / overall - 1:+.0%} vs average day",
+                    delta=f"{row.avg_sales / overall - 1:+.0%} vs average",
                 )
                 st.caption(f"based on {row.days} days")
 

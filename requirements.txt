@@ -1,5 +1,8 @@
 plotly
 pandas
 pywaffle
+pywaffle[icons]
 numpy
 matplotlib
+nbformat
+statsmodels
