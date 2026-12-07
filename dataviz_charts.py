@@ -66,7 +66,7 @@ def makeHeatMap(df,column,value):
     day_order = ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
     pivot = pivot.reindex([d for d in day_order if d in pivot.index])
-    fig = px.imshow(pivot, aspect="auto", color_continuous_scale="Reds", text_auto=".0f")
+    fig = px.imshow(pivot, aspect="auto", color_continuous_scale="RdPu", text_auto=".0f")
     fig.update_xaxes(side="top")
     return fig
 def group_weather(desc):

@@ -159,11 +159,10 @@ sat = daily[daily["Weekday"] == "Saturday"]
 summary = sat.groupby("Aberdeen played")["takings"].agg(["mean", "count"]).reset_index()
 figFootball = px.bar(summary, x="Aberdeen played", y="mean", text="count",
              color="Aberdeen played",
-             color_discrete_map={"Match day": "#c8102e", "No match": "#b0b0b0"},
+             color_discrete_map={"Match day": "#FF93CF", "No match": "#CC8084"},
              labels={"mean": "Average takings (£)", "Aberdeen played": ""},
              title="Average Saturday takings: Aberdeen match days vs other Saturdays")
 figFootball.update_traces(texttemplate="%{text} days", textposition="outside")
-
 
 
 # One row per day: total sales, plus that day's weather
@@ -197,6 +196,7 @@ figMissing = go.Figure(go.Bar(x=na_monthly.index, y=na_monthly["pct"],
                        hovertemplate="%{x|%b %Y}<br>%{y:.1f}% missing (%{customdata} rows)<extra></extra>"))
 figMissing.update_layout(title="Missing Category values by month",
                   xaxis_title="Month", yaxis_title="% of rows missing", height=400)
+figMissing.update_traces(marker_color="#FF93CF")
 
 # 1. ONS index (monthly rows only)
 col = "IoS: 56: Food and beverage service activities: Index-1dp"
@@ -229,7 +229,7 @@ categorySummed = (bestDF.groupby(bestDF["Category"])
 
 figCategorySale = px.bar(categorySummed[categorySummed["category"] != "add"], x="category",y="sales")
 figCategorySale.update_layout(title="Highest Grossing")
-
+figCategorySale.update_traces(marker_color="#FF93CF")
 categorySummed = (bestDF.groupby(bestDF["Category"])
          .agg(count=("Count", "sum"),
               category=("Category", "first"))
@@ -238,6 +238,7 @@ categorySummed = (bestDF.groupby(bestDF["Category"])
 
 figCategoryCount = px.bar(categorySummed[categorySummed["category"] != "add"], x="category",y="count")
 figCategoryCount.update_layout(title="Most Sold")
+figCategoryCount.update_traces(marker_color="#FF93CF")
 
 # Give all charts the same height so the grid lines up
 for f in (TotalTempItemFig,DayCountFig,DaySaleFig,figBurst,figMissing,figIOS,figFootball,figCategoryCount,figCategorySale):
@@ -285,15 +286,15 @@ with st.container(key="parchment"):
     TotalTempItemColumn[0].plotly_chart(TotalTempItemFig, key="chart6")
     TotalTempItemColumnDesc = st.columns(1)
     with TotalTempItemColumnDesc[0]:
-        st.write("This can be used to evaluate what items get sold on high grossing days and if hot or rainy days caused it")
+        st.write("This can be used to evaluate what items get sold on high grossing days and if hot or rainy days could be correlated to it.")
 
     HighestGrossingCategoriesColumn = st.columns(3)
     HighestGrossingCategoriesColumn[0].plotly_chart(figCategoryCount)
     with HighestGrossingCategoriesColumn[1]:
-        st.write("Overall each category is pulling their weight quite evenly, with Sweets being sold alot, but still gets beaten by the menu items in sales. "
-                 "Kids menu is very low due to most time the business still sells regular food items to kids and they often buy sweets, with the kids menu only containing "
-                 "kid portions of the foods we have. We can also see that afternoon teas are quite worthwhile to work on with them having the biggest difference in amount sold and "
-                 "grossing sales.")
+        st.write("""Overall each category is pulling their weight quite evenly, with Sweets being sold alot, but still gets beaten by the menu items in sales. 
+                 Kids menu is very low due to most time the business still sells regular food items to kids and they often buy sweets, with the kids menu only containing 
+                 kid portions of the foods we have. We can also see that afternoon teas are quite worthwhile to work on with them having the biggest difference in amount sold and 
+                 grossing sales.""")
     HighestGrossingCategoriesColumn[2].plotly_chart(figCategorySale)
     # Weather stats
     with st.container(key="weather-section"):

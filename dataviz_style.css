@@ -57,7 +57,7 @@ August 2021 : ok on Chrome v92+, Firefox v90+, Edge v92+
   background: conic-gradient(#fff3, #fff0 2% 24%, #fff2 25%, #4321 0, #0000 27% 48%, #9632 50%, #fff2 0, #fff0 52% 73%, #9632 75%, #fff3 0, #fff0 78% 97%, #9632);
 }
 .st-key-parchment p {
-  font-size: 2.25em;
+  font-size: 1.5em;
   color: #662900;
   margin-top: .75em;
   text-align: justify;
@@ -91,4 +91,7 @@ August 2021 : ok on Chrome v92+, Firefox v90+, Edge v92+
 }
 .st-key-parchment h1 {
     color: #5E1C37 !important;
+}
+.small{
+  font-size: 0.5em;
 }
